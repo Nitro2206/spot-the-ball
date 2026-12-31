@@ -32,15 +32,25 @@ function announcer(t){const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.
 try{speechSynthesis.getVoices()}catch(e){}
 // built-in announcer: a natural man's voice that runs on the phone (downloads once, then works offline)
 const VOICE='en_US-joe-medium';
-let pv=null,pvBusy=Promise.resolve(),pvSeq=0,pvSrc=null;
+let pv=null,pvBusy=Promise.resolve(),pvSeq=0,pvSrc=[];
 function voiceNote(t){let e=document.getElementById('vn');if(!e){e=document.createElement('p');e.id='vn';e.style.cssText='font-size:13px;opacity:.7;margin:6px 0 0;text-align:center';const b=document.getElementById('below');if(!b)return;b.appendChild(e)}e.textContent=t}
 async function loadVoice(){if(location.protocol!='https:')return;try{const m=await import('./piper.js');
  pv=await m.TtsSession.create({voiceId:VOICE,progress:p=>{if(p.total&&p.url.endsWith('.onnx'))voiceNote('Getting the announcer voice… '+Math.round(100*p.loaded/p.total)+'%')}});
  voiceNote('Announcer voice ready.');setTimeout(()=>voiceNote(''),4000)}catch(e){console.error(e);voiceNote('')}}
 addEventListener('load',loadVoice);
-function hush(){pvSeq++;try{pvSrc&&pvSrc.stop()}catch(e){}pvSrc=null;try{speechSynthesis.cancel()}catch(e){}}
-function announce(t,n){pvBusy=pvBusy.then(async()=>{if(n!=pvSeq)return;const wav=await pv.predict(t);if(n!=pvSeq)return;const c=audio();
- const buf=await c.decodeAudioData(await wav.arrayBuffer());if(n!=pvSeq)return;pvSrc=c.createBufferSource();pvSrc.buffer=buf;pvSrc.playbackRate.value=.92;pvSrc.connect(c.destination);pvSrc.start()})
+function hush(){pvSeq++;for(const x of pvSrc)try{x.stop()}catch(e){}pvSrc=[];try{speechSynthesis.cancel()}catch(e){}}
+// something behind it: more chest, evened-out loudness and a short stadium echo
+let fxIn=null;
+function fx(c){if(fxIn)return fxIn;const low=c.createBiquadFilter();low.type='lowshelf';low.frequency.value=220;low.gain.value=8;
+ const pres=c.createBiquadFilter();pres.type='peaking';pres.frequency.value=2800;pres.Q.value=1;pres.gain.value=3;
+ const comp=c.createDynamicsCompressor();comp.threshold.value=-24;comp.ratio.value=5;comp.attack.value=.004;comp.release.value=.2;
+ const out=c.createGain();out.gain.value=1.25;const d=c.createDelay(),back=c.createGain(),wet=c.createGain();d.delayTime.value=.11;back.gain.value=.25;wet.gain.value=.22;
+ low.connect(pres);pres.connect(comp);comp.connect(out);out.connect(c.destination);comp.connect(d);d.connect(back);back.connect(d);d.connect(wet);wet.connect(c.destination);return fxIn=low}
+// one sentence at a time, so the first words start right away
+function announce(t,n){pvBusy=pvBusy.then(async()=>{let at=0;const c=audio();
+ for(const line of t.split(/(?<=[.!?])\s+/).filter(x=>x.trim())){if(n!=pvSeq)return;const wav=await pv.predict(line);if(n!=pvSeq)return;
+  const buf=await c.decodeAudioData(await wav.arrayBuffer());if(n!=pvSeq)return;const src=c.createBufferSource();src.buffer=buf;src.playbackRate.value=.92;src.connect(fx(c));
+  at=Math.max(at,c.currentTime+.02);src.start(at);at+=buf.duration/.92;pvSrc.push(src)}})
  .catch(e=>{console.error(e);try{if(sound&&n==pvSeq)speechSynthesis.speak(announcer(t))}catch(x){}})}
 function speak(t){const own=()=>{try{hush();if(!sound)return;if(pv)announce(t,pvSeq);else speechSynthesis.speak(announcer(t))}catch(e){}};if(tts){try{tts.stop();if(sound)tts.speak(t).catch(e=>{if(e&&e.code!='busy'&&e.code!='viewer_stopped')own()})}catch(e){own()}}else own()}
 // yards are counted from the offense's own goal line
