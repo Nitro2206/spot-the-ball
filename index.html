@@ -12,14 +12,112 @@ h3{margin:2px 0 8px;font-size:16px}svg{width:100%;border-radius:8px;display:bloc
 small{opacity:.8}
 .wide{width:100%}
 #ctl:empty{display:none}
+#rules{display:none;position:fixed;inset:0;z-index:9;overflow:auto;background:#0f2a18;padding:10px}
+#rules .in{max-width:520px;margin:auto;line-height:1.45}
+#rules h3{color:#f5c416;margin:18px 0 6px;font-size:19px}#rules ul{padding-left:20px}#rules li{margin-bottom:6px}
+#rules table{border-collapse:collapse;width:100%}#rules th,#rules td{border:1px solid #4d7a5a;padding:6px;text-align:left;vertical-align:top}
+#rules .x{position:sticky;top:0;width:100%}
 </style></head><body>
 <div class="card"><div class="score"><div>HOME<b id="s0">0</b></div><div><span id="qtr"></span><br><b id="time" style="font-size:24px">0:00</b><small id="drv"></small></div><div>AWAY<b id="s1">0</b></div></div><div class="row" id="tos" style="margin-top:8px"></div></div>
 <div class="card"><div id="say"></div><div id="sit" style="text-align:center;margin:4px 0 8px"></div><div id="field"></div></div>
 <div class="card" id="ctl"></div>
 <div class="card" id="below"><div id="spot"></div><div id="talkbox" style="margin-top:8px"></div></div>
-<div class="row"><button class="dim" onclick="undo()">Undo</button><button class="dim" onclick="speak(G.say)">Say again</button><button class="dim" id="snd" onclick="sound=!sound;draw()"></button><button class="dim" id="pz" onclick="clockButton()"></button><button class="dim" onclick="fix()">Fix</button><button class="dim" id="ng" onclick="newGame()">New game</button></div>
+<div class="row"><button class="dim" onclick="undo()">Undo</button><button class="dim" onclick="speak(G.say)">Say again</button><button class="dim" id="snd" onclick="sound=!sound;draw()"></button><button class="dim" id="pz" onclick="clockButton()"></button><button class="dim" onclick="fix()">Fix</button><button class="dim" id="ng" onclick="newGame()">New game</button><button class="y" onclick="showRules(true)">Rules</button></div>
+<div id="rules"><div class="in"><button class="y x" onclick="showRules(false)">Back to the game</button>
+<h3>Putting the ball on the field</h3>
+<ul>
+<li>Open the board partway, so the two halves are still apart at the 50.</li>
+<li>Slide the bottom of the ball into the end of the groove at the 50.</li>
+<li>Lay the board flat. The two grooves line up, and the ball slides along the field.</li>
+<li>Slide the ball to the kicking team’s 35 for the opening kickoff.</li>
+</ul>
+<h3>Kickoff</h3>
+<ul>
+<li>Away calls the coin flip. The winner chooses to take the ball or defer. Whoever doesn’t get the ball to start the game gets it to start the second half.</li>
+<li>The die has to hit the ball.</li>
+<li>Kick off from your own 35 to open each half and after a touchdown or field goal. That includes a defensive touchdown: the team that scored kicks off, and the score counts as their drive.</li>
+<li>The other team starts at the die or the ball’s nose, whichever went farther downfield. If it’s the die, spot it at the die’s edge farthest from where you kicked.</li>
+<li>A sack, interception or fumble die in bounds is an automatic touchback, no matter which side of the field it’s on: they start on their 25.</li>
+<li>In an end zone, they also start on their 25.</li>
+<li>Out of bounds, they start on their 40.</li>
+<li>Miss the ball, and it’s a 5-yard penalty: back up 5 and kick again.</li>
+<li>Gains and penalties count on a kickoff. The receiving team is the offense, and the kicking team is the defense. Add a gain to the receiving team’s spot. Step a penalty off from that spot too: scoreboard side is on the receiving team, downs side is on the kicking team.</li>
+<li>If a penalty on a kickoff is more than half the distance to the goal line, go half the distance.</li>
+<li>If penalties offset on a kickoff, kick again from the same spot.</li>
+<li><b>Onside kick:</b> say “onside” before you drop. The kick has to go at least 10 yards, to your own 45. If it does, stays in bounds and shows a gain of 10, 15 or 20, you keep the ball with a first down at that spot. Possession hasn’t changed, so your turn keeps going, and it doesn’t use up a drive. Anything else, including a sack or a penalty, is no good, and the other team takes over at that spot. If it goes into their end zone, it’s not an onside kick, and they start on their 25.</li>
+</ul>
+<h3>Downs</h3>
+<ul>
+<li>You get 4 downs to gain 10 yards.</li>
+<li>The nose of the ball is the spot. Line the yard marker up with it.</li>
+</ul>
+<h3>Fourth down</h3>
+<p>Say what you’re doing before you drop the die.</p>
+<ul>
+<li><b>Go for it:</b> come up short and the other team takes over where the ball ends up, with the nose of the ball as the spot.</li>
+<li><b>Punt:</b> the other team starts where the die lands. Gains and sacks don’t count. In an end zone, they start on their 20. Out of bounds, they start at the yard line where it went out. Miss the ball, and they start at the ball’s spot.</li>
+<li><b>Field goal:</b> only from the other team’s 40 or closer, measured at the nose of the ball. Say “field goal,” then drop the die on the ball. It’s good for 3 if the die hits the ball, stays in bounds and shows a gain. A miss is any of these: the die doesn’t hit the ball, it goes out of bounds, or it shows a sack (that’s a block), interception, fumble or penalty. The exception: if the die hits the ball and lands in their end zone, it’s good no matter what it shows, unless it’s a penalty. On a field goal, a penalty never scores. After a miss, the other team takes over at the spot, or on their 20 if the spot is inside their 20.</li>
+<li>On the last drive of the game, you can kick on any down inside the 40.</li>
+</ul>
+<h3>Dropping the die</h3>
+<ul>
+<li>Drop the die on the ball from above the walls. Miss the ball and it’s a false start: 5-yard penalty, and you replay the down. If you don’t hit the ball, whatever the die lands on doesn’t count.</li>
+<li>Any touch of the ball during the drop counts as a hit, even if the die bounces off the wall first or just brushes the ball going by.</li>
+<li>When the die hits the ball, the play is on. If the ball moves, it stays where it ends up, so don’t put it back. Measure your yards or penalty from where the ball is then.</li>
+<li>The die can land on either side of the ball, ahead or behind, and it’s still a legal roll. It doesn’t have to go toward the other team’s end zone, but it’s to your advantage if it does.</li>
+<li>On a punt, interception or fumble, where the ball goes to where the die lands, spot it at the die’s edge closest to the ball. Gains and penalties are still measured from the ball.</li>
+<li>If the flat side the die is sitting on touches or is past the white line, it’s out of bounds (parts up in the air don’t count): incomplete, and the down counts, whatever the die shows. The one exception is a sack, which is intentional grounding: back 5.</li>
+<li>If you can’t read the die, like when it’s leaning and no face is clearly up, replay the play. Nothing from that drop counts.</li>
+</ul>
+<h3>The die</h3>
+<table>
+<tr><th>Gain 5, 10, 15 or 20</th><td>Move the ball forward</td></tr>
+<tr><th>Sack</th><td>Lose 5 yards</td></tr>
+<tr><th>5-yard penalty</th><td>Scoreboard side: false start, back 5. Downs side: offside, up 5.</td></tr>
+<tr><th>Holding</th><td>Scoreboard side: offensive holding, back 10. Downs side: defensive holding, up 5 and an automatic first down.</td></tr>
+<tr><th>15-yard penalty (includes pass interference)</th><td>Scoreboard side: back 15. Downs side: up 15.</td></tr>
+<tr><th>Interception</th><td>Scoreboard side: the pass is complete, and the ball moves to where the die lands. In their end zone, it’s a touchdown, and in yours it’s a safety. Downs side: turnover, and the other team takes over where the die lands. In their end zone on the downs side, they start on their 20. In yours, it’s a touchdown for them. Out of bounds: incomplete, and you keep the ball.</td></tr>
+<tr><th>Fumble</th><td>Scoreboard side: you recover. In their end zone it’s a touchdown, in yours it’s a safety. Downs side: the defense takes over. In your end zone it’s a touchdown for them, and in theirs they start on their 20. The ball is spotted where the die lands. Out of bounds: incomplete, and you keep the ball.</td></tr>
+</table>
+<p>Yellow lettering means look at which side of the field the die is on. White lettering means just move the ball, with no side to check.</p>
+<h3>Penalties</h3>
+<ul>
+<li>Penalties replay the down. But defensive holding and the 15-yard defensive penalty are automatic first downs. Defensive offside is a first down only if it gets you to the first down line or past it.</li>
+<li>A penalty, interception or fumble die with its flat side touching both sides of the field across the center track is an offsetting penalty, because you can’t decide whether it’s on the offense or the defense: no yards, replay the down. A gain or a sack still counts there.</li>
+<li>If a penalty is more than half the distance to the goal line, go half the distance.</li>
+<li>The same goes for a penalty on the offense that’s more than half the distance back to its own goal line.</li>
+<li>A sack that lands out of bounds is intentional grounding: back 5, and the down still counts.</li>
+<li>Penalty faces count on a punt. The receiving team is the offense, and the punting team is the defense: a scoreboard-side penalty goes on the receiving team, and a downs-side penalty goes on the punting team. The receiving team takes over at the die or the ball, whichever went farther downfield, and the penalty is stepped off from there.</li>
+</ul>
+<h3>Scoring</h3>
+<ul>
+<li>Touchdown 6, field goal 3, safety 2, extra point 1.</li>
+<li>Any time the ball goes in the other team’s end zone and there’s no penalty, it’s a score. So is a penalty on the defense there on a run or pass. The exception is a kickoff or a punt, which is a touchback.</li>
+<li>Touchdown: a gain, a scoreboard-side interception or a scoreboard-side fumble lands in the other team’s end zone, or the ball reaches the goal line. A penalty on the defense (downs side) with the die in the other team’s end zone is also a touchdown. Anything else that lands there goes by its own rule.</li>
+<li>A sack from inside your own 5, or a scoreboard-side fumble or interception die there: safety. The other team gets 2 and the ball, and starts on their own 25. A downs-side fumble or interception die in your own end zone is a touchdown for the defense.</li>
+<li>After a touchdown, try for extra points from the 2. Kick for 1: it’s good only if the die hits the ball, stays in bounds and shows a gain. The one exception is like a field goal: if the die hits the ball, and the die or the ball ends up in the end zone, it’s good unless it’s a penalty on the offense. Or go for 2: the die has to hit the ball, and the ball has to get into the end zone. On a kick for 1, a penalty on the defense (downs side) makes the kick good, as long as the die hits the ball and stays in bounds. Any other penalty on the try: step it off and try again, with either a kick or a go for 2. Made or missed, you then kick off from your own 35.</li>
+<li>The most points after the last drive wins.</li>
+</ul>
+<h3>Drives and the clock</h3>
+<ul>
+<li>Two players, head to head. A third person, if you have one, can be the official.</li>
+<li>Each player gets 12 drives, 24 in all. Every 3 peg holes is a quarter. The first half ends after each player has had 6 drives. Before the game, pick college or pro overtime in case of a tie. College: each player gets 1 more drive from the other team’s 25-yard line, and you keep adding 1 drive each until somebody leads after both have gone. Pro: kick off, and each player gets a drive, even if the first one scores a touchdown. If it’s still tied after that, the next score wins. Either way, overtime starts with a new coin flip: Away calls it, and the winner picks.</li>
+<li>A drive ends on a score, a turnover, a punt, a field goal try or a failed fourth down. After both players have had a drive, the official moves the drive peg one hole, or the defense does if there isn’t one.</li>
+<li>After any other change of possession, start where the ball is. A punt, or a downs-side interception or fumble, that lands in the other team’s end zone comes out to the 20.</li>
+</ul>
+<h3>Who handles what</h3>
+<ul>
+<li>The offense drops the die and moves the ball.</li>
+<li>If there’s no official, the defense moves the down marker, the first down marker and the drive peg.</li>
+<li>Whoever scores turns their own score dial, and the other player checks it.</li>
+<li>If there’s an official, the official moves those, calls the penalties and keeps up with the downs and the clock.</li>
+<li>In a dispute, the official’s call is final. With no official, it’s the defense’s call.</li>
+</ul>
+<p><b>Or make your own rules. Just have fun!</b></p>
+<button class="y wide" onclick="showRules(false)">Back to the game</button></div></div>
 <script>
 const N=['Home','Away'],KEY='stb-helper';
+function showRules(on){const r=document.getElementById('rules');r.style.display=on?'block':'none';document.body.style.overflow=on?'hidden':'';if(on)r.scrollTop=0}
 const FACES=[['g5','Gain 5'],['g10','Gain 10'],['g15','Gain 15'],['g20','Gain 20'],['sack','Sack'],['p5','5 yd penalty'],['hold','Holding'],['p15','15 yd penalty'],['int','Interception'],['fum','Fumble']];
 const YELLOW=['p5','hold','p15','int','fum'];
 function fresh(){return{phase:'start',poss:0,ball:35,target:45,down:1,score:[0,0],drives:[0,0],open:null,half:false,q:1,secs:0,paused:false,say:'Who kicks off first?'}}
