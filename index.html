@@ -11,10 +11,12 @@ button.y{background:#f5c416}button.on{outline:4px solid #ff7a1a}button.dim{backg
 h3{margin:2px 0 8px;font-size:16px}svg{width:100%;border-radius:8px;display:block;touch-action:manipulation}
 small{opacity:.8}
 .wide{width:100%}
+#ctl:empty{display:none}
 </style></head><body>
 <div class="card"><div class="score"><div>HOME<b id="s0">0</b></div><div><span id="qtr"></span><br><b id="time" style="font-size:24px">0:00</b><small id="drv"></small></div><div>AWAY<b id="s1">0</b></div></div><div class="row" id="tos" style="margin-top:8px"></div></div>
-<div class="card"><div id="say"></div><div id="sit" style="text-align:center;margin:4px 0 8px"></div><div id="field"></div><div id="spot" style="margin-top:8px"></div><div id="talkbox" style="margin-top:8px"></div></div>
+<div class="card"><div id="say"></div><div id="sit" style="text-align:center;margin:4px 0 8px"></div><div id="field"></div></div>
 <div class="card" id="ctl"></div>
+<div class="card" id="below"><div id="spot"></div><div id="talkbox" style="margin-top:8px"></div></div>
 <div class="row"><button class="dim" onclick="undo()">Undo</button><button class="dim" onclick="speak(G.say)">Say again</button><button class="dim" id="snd" onclick="sound=!sound;draw()"></button><button class="dim" id="pz" onclick="clockButton()"></button><button class="dim" onclick="fix()">Fix</button><button class="dim" id="ng" onclick="newGame()">New game</button></div>
 <script>
 const N=['Home','Away'],KEY='stb-helper';
@@ -202,12 +204,16 @@ function controls(){
  else if(G.phase=='try')h+='<div class="row">'+btn('Kick for 1','ui.two=false;draw()',ui.two?'dim':'on')+btn('Go for 2','ui.two=true;draw()',ui.two?'on':'dim')+'</div>';
  else{const fgOk=G.ball>=60&&(G.down==4||(!G.ot&&G.drives[G.poss]>=11));h+='<h3>What did the die show?</h3>';
   if(G.down==4||fgOk){h+='<div class="row">'+btn('Go for it','ui.kind=null;draw()',ui.kind?'dim':'on');if(G.down==4)h+=btn('Punt',"ui.kind='punt';draw()",ui.kind=='punt'?'on':'dim');if(fgOk)h+=btn('Field goal',"ui.kind='fg';draw()",ui.kind=='fg'?'on':'dim');h+='</div><br>'}}
- if(movable()){const y=ui.moved??G.ball;h+=(G.phase=='kickoff'?`<p><b>Where did the kick go?</b> Drag the ball to where it stopped, or to the die if it went farther. Do this first. Now at ${spot(G.poss,y)}.</p>`:`<p><b>Did the die move the ball?</b> Drag the ball to where its nose is now, or nudge it. Do this first. Nose is at ${spot(G.poss,y)}.</p>`)+`<div class="row">`+[-5,-1,1,5].map(n=>btn((n>0?'+':'−')+Math.abs(n)+' yd',`moveBall((ui.moved??G.ball)+(${n}))`,'dim')).join('')+'</div><br><p><b>Then tap what the die shows.</b></p>'}
+ const mv=movable();
+ if(mv)h+=G.phase=='kickoff'?'<p style="margin:8px 0"><b>Drag the ball to where the kick went</b> (or to the die if farther), then tap the die.</p>':'<p style="margin:8px 0"><b>Die moved the ball?</b> Drag it first, then tap the die.</p>';
+ else h+='<br>';
  h+='<div class="row">'+FACES.map(a=>btn(a[1],`pick('${a[0]}')`,YELLOW.includes(a[0])?'y':'')).join('')+'</div><br><div class="row">';
  h+=btn('Out of bounds','ui.oob=!ui.oob;draw()',ui.oob?'on':'dim');
  if(G.phase=='try'||ui.kind=='fg'||(G.phase=='play'&&!ui.kind))h+=btn(G.phase=='try'&&ui.two?'Ball in their end zone':'In their end zone','ui.ez=!ui.ez;draw()',ui.ez?'on':'dim');
  h+=btn('Missed the ball','commit({miss:true})','dim');
- return h+'</div>'}
+ h+='</div>';
+ if(mv){const y=ui.moved??G.ball;h+=`<p style="margin:10px 0 6px">${G.phase=='kickoff'?'Kick':'Nose'} is at ${spot(G.poss,y)}. Nudge it:</p><div class="row">`+[-5,-1,1,5].map(n=>btn((n>0?'+':'−')+Math.abs(n)+' yd',`moveBall((ui.moved??G.ball)+(${n}))`,'dim')).join('')+'</div>'}
+ return h}
 let armed=0;
 function newGame(){if(!armed){document.getElementById('ng').textContent='Tap again';armed=setTimeout(()=>{armed=0;document.getElementById('ng').textContent='New game'},3000);return}
  clearTimeout(armed);armed=0;document.getElementById('ng').textContent='New game';hist=[];G=fresh();ui={};spotting=0;save();draw()}
