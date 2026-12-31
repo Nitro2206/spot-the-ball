@@ -382,7 +382,7 @@ function clockButton(){if(G.secs>=QSECS&&!G.ot){if(G.q>=4)return;
   G.q++;G.secs=0;G.paused=false;
   if(second){G.half=true;G.phase='kickoff';G.poss=G.open;G.ball=35;ui={};spotting=0;pcStop();G.say='Second half. '+N[G.poss]+' kicks off from its own 35. '+N[1-G.poss]+' gets the ball.';save();draw();return speak(G.say)}
  }else G.paused=!G.paused;save();draw()}
-function tick(){if(G.phase=='start'||G.phase=='over'||G.phase=='ottype'||G.ot||G.paused||G.secs>=QSECS)return;
+function tick(){if(G.phase=='start'||G.phase=='kickoff'||G.phase=='over'||G.phase=='ottype'||G.ot||G.paused||G.secs>=QSECS)return;
  G.secs++;
  if(G.secs>=QSECS){whistle();G.say='Time. End of the '+ORD[G.q-1]+' quarter.';document.getElementById('say').textContent=G.say;setTimeout(()=>speak(G.say),1800)}
  // timeout with 2 minutes left in the 2nd and 4th quarters: the clock stops until Start clock is tapped
