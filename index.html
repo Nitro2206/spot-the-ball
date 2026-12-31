@@ -34,10 +34,15 @@ try{speechSynthesis.getVoices()}catch(e){}
 const VOICE='en_US-joe-medium';
 let pv=null,pvBusy=Promise.resolve(),pvSeq=0,pvSrc=[];
 function voiceNote(t){let e=document.getElementById('vn');if(!e){e=document.createElement('p');e.id='vn';e.style.cssText='font-size:15px;font-weight:bold;color:#FFD60A;margin:0 0 8px;text-align:center';const b=document.getElementById('sit');if(!b)return;b.after(e)}e.textContent=t}
-async function loadVoice(){if(location.protocol!='https:')return;voiceNote('Man\'s voice loading…');try{const m=await import('./piper.js');
- pv=await m.TtsSession.create({voiceId:VOICE,progress:p=>{if(p.total&&p.url.endsWith('.onnx'))voiceNote('Man\'s voice loading… '+Math.round(100*p.loaded/p.total)+'%')}});
- voiceNote('Man\'s voice ready. Tap Say again.');setTimeout(()=>voiceNote(''),15000)}catch(e){console.error(e);voiceNote('Man\'s voice did not load: '+(e&&e.message||e))}}
-addEventListener('load',loadVoice);
+// a bad download gets saved and breaks every later try, so throw it away and fetch once more
+async function loadVoice(again){if(location.protocol!='https:')return;voiceNote('Man\'s voice loading…');let m,step='voice program';try{m=await import('./piper.js');
+ step='voice file';m.TtsSession._instance=null;
+ const s=await m.TtsSession.create({voiceId:VOICE,progress:p=>{if(p.total&&p.url.endsWith('.onnx'))voiceNote('Man\'s voice loading… '+Math.round(100*p.loaded/p.total)+'%')}});
+ step='voice test';await s.predict('Ready.');pv=s;
+ voiceNote('Man\'s voice ready. Tap Say again.');setTimeout(()=>voiceNote(''),15000)}catch(e){console.error(e);
+ if(m&&again!==true){voiceNote('Man\'s voice: trying a fresh download…');try{await m.flush()}catch(x){}return loadVoice(true)}
+ voiceNote('Man\'s voice did not load ('+step+'): '+String(e&&e.message||e).slice(0,160))}}
+addEventListener('load',()=>loadVoice());
 function hush(){pvSeq++;for(const x of pvSrc)try{x.stop()}catch(e){}pvSrc=[];try{speechSynthesis.cancel()}catch(e){}}
 // more chest and evened-out loudness, kept below the level where it crackles
 let fxIn=null,noise=null;
