@@ -307,7 +307,7 @@ function startOT(type,t){hist.push(JSON.stringify(G));G.ot={type,base:[...G.driv
  if(type=='college'){G.poss=t;G.ball=75;G.phase='play';firstDown();G.say='Overtime. '+N[t]+' ball, 1st and 10. Spot it on '+spot(t,75)+'.'}
  else{G.phase='kickoff';G.poss=1-t;G.ball=35;G.say='Overtime. '+N[1-t]+' kicks off. Spot the ball on '+spot(1-t,35)+'.'}
  save();draw();speak(G.say)}
-function start(t){hist.push(JSON.stringify(G));G.open=t;G.poss=1-t;G.ball=35;G.phase='kickoff';G.say=N[1-t]+' kicks off. Spot the ball on '+spot(1-t,35)+'.';save();draw();speak(G.say)}
+function start(t){hist.push(JSON.stringify(G));G.open=t;G.poss=1-t;G.ball=35;G.phase='kickoff';G.say="Let's spot the ball and play football! "+N[1-t]+' kicks off. Spot the ball on '+spot(1-t,35)+'.';save();draw();speak(G.say)}
 function controls(){
  if(spotting&&canSpot())return '';
  if(ui.fix)return fixForm();
