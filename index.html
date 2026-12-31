@@ -18,7 +18,7 @@ small{opacity:.8}
 #rules table{border-collapse:collapse;width:100%}#rules th,#rules td{border:1px solid #4d7a5a;padding:6px;text-align:left;vertical-align:top}
 #rules .x{position:sticky;top:0;width:100%}
 </style></head><body>
-<div class="card"><div class="score"><div>HOME<b id="s0">0</b></div><div><span id="qtr"></span><br><b id="time" style="font-size:24px">0:00</b><small id="drv"></small></div><div>AWAY<b id="s1">0</b></div></div><div class="row" id="tos" style="margin-top:8px"></div></div>
+<div class="card"><div class="score"><div>AWAY<b id="s1">0</b></div><div><span id="qtr"></span><br><b id="time" style="font-size:24px">0:00</b><small id="drv"></small></div><div>HOME<b id="s0">0</b></div></div><div class="row" id="tos" style="margin-top:8px"></div></div>
 <div class="card"><div id="say"></div><div id="sit" style="text-align:center;margin:4px 0 8px"></div><div id="field"></div></div>
 <div class="card" id="ctl"></div>
 <div class="card" id="below"><div id="spot"></div><div id="talkbox" style="margin-top:8px"></div></div>
@@ -151,7 +151,7 @@ function announce(t,n){pvBusy=pvBusy.then(async()=>{let at=0;const c=audio();
 function speak(t){const own=()=>{try{hush();if(!sound)return;if(pv)announce(t,pvSeq);else if(location.protocol!='https:')speechSynthesis.speak(announcer(t))}catch(e){}};if(tts){try{tts.stop();if(sound)tts.speak(t).catch(e=>{if(e&&e.code!='busy'&&e.code!='viewer_stopped')own()})}catch(e){own()}}else own()}
 // yards are counted from the offense's own goal line
 const spot=(t,y)=>y>=100?N[1-t]+"'s end zone":y==50?'midfield':y<50?N[t]+"'s "+y:N[1-t]+"'s "+(100-y);
-const abs=(t,y)=>t==0?y:100-y, rel=(t,x)=>t==0?x:100-x;
+const abs=(t,y)=>t==0?100-y:y, rel=(t,x)=>t==0?100-x:x;
 const half=(b,n)=>n<0?(-n>b/2?Math.floor(b/2)*-1:n):(n>(100-b)/2?Math.floor((100-b)/2):n);
 function firstDown(){G.down=1;G.target=Math.min(G.ball+10,100)}
 function sit(){const o=['1st','2nd','3rd','4th'][G.down-1];return N[G.poss]+' ball. '+o+' and '+(G.ball>=G.target?'past the first down line':G.target>=100?'goal':G.target-G.ball)+' at '+spot(G.poss,G.ball)+'.'}
@@ -285,10 +285,10 @@ function tapField(e){
 let drag=null,dragged=0;
 const fieldX=e=>{const r=document.querySelector('#field svg').getBoundingClientRect();return (e.clientX-r.left)/r.width*120-10};
 document.getElementById('field').addEventListener('pointerdown',e=>{
- if(!canSpot())return;const nose=abs(G.poss,ui.moved??G.ball),mid=nose-(G.poss==0?1:-1),x=fieldX(e);
+ if(!canSpot())return;const nose=abs(G.poss,ui.moved??G.ball),mid=nose-(G.poss==0?-1:1),x=fieldX(e);
  if(Math.abs(x-mid)>10)return;drag={x,nose,to:nose,on:false}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=fieldX(e)-drag.x;if(!drag.on&&Math.abs(dx)<1.5)return;drag.on=true;
- drag.to=Math.min(G.phase=='kickoff'&&G.poss==0?101:99,Math.max(G.phase=='kickoff'&&G.poss==1?-1:1,Math.round(drag.nose+dx)));document.getElementById('ball').setAttribute('transform',`translate(${drag.to-drag.nose} 0)`);
+ drag.to=Math.min(G.phase=='kickoff'&&G.poss==1?101:99,Math.max(G.phase=='kickoff'&&G.poss==0?-1:1,Math.round(drag.nose+dx)));document.getElementById('ball').setAttribute('transform',`translate(${drag.to-drag.nose} 0)`);
  document.getElementById('nose').textContent=spot(G.poss,rel(G.poss,drag.to));document.getElementById('say').textContent='Spot the ball on '+spot(G.poss,rel(G.poss,drag.to))+'.'});
 function drop(cancel){const g=drag;drag=null;if(!g||!g.on)return;dragged=Date.now();
  if(cancel||g.to==g.nose)return draw();
@@ -296,11 +296,11 @@ function drop(cancel){const g=drag;drag=null;if(!g||!g.on)return;dragged=Date.no
  hist.push(JSON.stringify(G));if(spotting)spotting.saved=true;delete ui.moved;G.ball=rel(G.poss,g.to);G.say='Spot the ball on '+spot(G.poss,G.ball)+'.';save();draw();speak(G.say)}
 addEventListener('pointerup',()=>drop(false));addEventListener('pointercancel',()=>drop(true));
 function field(){
- let s='<svg viewBox="-10 0 120 50" onclick="tapField(event)"><rect x="-10" width="120" height="50" fill="#1e7a34"/><rect x="-10" width="10" height="50" fill="#b91e28"/><rect x="100" width="10" height="50" fill="#1c42a6"/>';
+ let s='<svg viewBox="-10 0 120 50" onclick="tapField(event)"><rect x="-10" width="120" height="50" fill="#1e7a34"/><rect x="-10" width="10" height="50" fill="#1c42a6"/><rect x="100" width="10" height="50" fill="#b91e28"/>';
  for(let i=0;i<=100;i+=10){s+=`<line x1="${i}" x2="${i}" y1="0" y2="50" stroke="#fff" stroke-width=".4"/>`;if(i>0&&i<100)s+=`<text x="${i}" y="46" fill="#fff" font-size="4.5" text-anchor="middle">${50-Math.abs(50-i)}</text>`}
- s+='<text transform="translate(-5 25) rotate(-90)" fill="#fff" font-size="5" text-anchor="middle">HOME</text><text transform="translate(105 25) rotate(90)" fill="#fff" font-size="5" text-anchor="middle">AWAY</text>';
+ s+='<text transform="translate(-5 25) rotate(-90)" fill="#fff" font-size="5" text-anchor="middle">AWAY</text><text transform="translate(105 25) rotate(90)" fill="#fff" font-size="5" text-anchor="middle">HOME</text>';
  if(G.phase=='play'&&G.target<100){const t=abs(G.poss,G.target);s+=`<line x1="${t}" x2="${t}" y1="0" y2="50" stroke="#f5c416" stroke-width="1"/>`}
- if(G.phase!='start'){const b=abs(G.poss,ui.moved??G.ball),d=G.poss==0?1:-1;s+=`<g id="ball"><ellipse cx="${b-3*d}" cy="25" rx="3" ry="2" fill="#8a4b1f" stroke="#fff" stroke-width=".4"/><line x1="${b}" x2="${b}" y1="11" y2="39" stroke="#fff" stroke-width=".9"/><text id="nose" x="${b}" y="8" fill="#fff" font-size="5" font-weight="bold" text-anchor="middle">${spot(G.poss,rel(G.poss,b))}</text></g>`}
+ if(G.phase!='start'){const b=abs(G.poss,ui.moved??G.ball),d=G.poss==0?-1:1;s+=`<g id="ball"><ellipse cx="${b-3*d}" cy="25" rx="3" ry="2" fill="#8a4b1f" stroke="#fff" stroke-width=".4"/><line x1="${b}" x2="${b}" y1="11" y2="39" stroke="#fff" stroke-width=".9"/><text id="nose" x="${b}" y="8" fill="#fff" font-size="5" font-weight="bold" text-anchor="middle">${spot(G.poss,rel(G.poss,b))}</text></g>`}
  return s+'</svg>'}
 const btn=(t,js,c='')=>`<button class="${c}" onclick="${js}">${t}</button>`;
 function startOT(type,t){hist.push(JSON.stringify(G));G.ot={type,base:[...G.drives],first:t};ui={};
@@ -311,10 +311,10 @@ function start(t){hist.push(JSON.stringify(G));G.open=t;G.poss=1-t;G.ball=35;G.p
 function controls(){
  if(spotting&&canSpot())return '';
  if(ui.fix)return fixForm();
- if(G.phase=='start')return'<h3>Who kicks off first?</h3><div class="row">'+btn('Home kicks off','start(1)')+btn('Away kicks off','start(0)')+'</div>';
+ if(G.phase=='start')return'<h3>Who kicks off first?</h3><div class="row">'+btn('Away kicks off','start(0)')+btn('Home kicks off','start(1)')+'</div>';
  if(G.phase=='over')return'<h3>Final</h3>';
  if(G.phase=='ottype'){if(!ui.ottype)return'<h3>Overtime: which rules?</h3><div class="row">'+btn('College',"ui.ottype='college';draw()")+btn('Pro',"ui.ottype='pro';draw()")+'</div>';
-  return'<h3>New coin flip. Who gets the ball first?</h3><div class="row">'+btn('Home',`startOT('${ui.ottype}',0)`)+btn('Away',`startOT('${ui.ottype}',1)`)+'</div>'}
+  return'<h3>New coin flip. Who gets the ball first?</h3><div class="row">'+btn('Away',`startOT('${ui.ottype}',1)`)+btn('Home',`startOT('${ui.ottype}',0)`)+'</div>'}
  const f=ui.face;
  if(f){
   let h=`<h3>${name(f)}</h3>`;
@@ -355,7 +355,7 @@ function draw(){
  const $=i=>document.getElementById(i);
  $('s0').textContent=G.score[0];$('s1').textContent=G.score[1];
  $('qtr').textContent=G.phase=='over'?'Final':G.ot||G.phase=='ottype'?'Overtime':'Quarter '+(G.q||1);
- $('drv').textContent=G.ot?(G.ot.type=='college'?'College rules':'Pro rules'):'Drives '+G.drives[0]+' – '+G.drives[1]+' of 12';
+ $('drv').textContent=G.ot?(G.ot.type=='college'?'College rules':'Pro rules'):'Drives '+G.drives[1]+' – '+G.drives[0]+' of 12';
  $('say').textContent=G.say;$('sit').textContent=G.phase=='play'?sit():'';
  $('field').innerHTML=field();$('spot').innerHTML=spotBox()+(canSpot()&&!spotting?swapBtn():'');$('ctl').innerHTML=controls();$('ctl').style.display=$('ctl').innerHTML?'':'none';
  $('snd').textContent=sound?'Voice on':'Voice off';clock();timeoutRow()}
@@ -406,7 +406,7 @@ function takeTimeout(t){const left=[...timeoutsLeft()];if(!left[t]||G.paused||G.
 function timeoutRow(){const off=G.phase=='start'||G.phase=='over'||G.phase=='ottype',l=timeoutsLeft(),el=document.getElementById('tos');
  el.style.display=off?'none':'';if(off){pcStop();el.innerHTML='';return}
  const to=t=>G.ot?'':`<button class="dim" onclick="takeTimeout(${t})" ${!l[t]||G.paused||G.secs>=QSECS?'disabled style="opacity:.4"':''}>${N[t]} timeout (${l[t]})</button>`;
- el.innerHTML=to(0)+`<button id="pc" onclick="playClock()">${pcText()}</button>`+to(1)}
+ el.innerHTML=to(1)+`<button id="pc" onclick="playClock()">${pcText()}</button>`+to(0)}
 // voice commands
 let mic=null,tts=null,heard='',listening=false,waitT=0;
 const WORDS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
@@ -455,7 +455,7 @@ function command(text){
  if(/\bdefense\b|downs side/.test(t))side='d';
  if(/both/.test(t))side='m';
  let x=null;
- if(m=t.match(/\b(home|away)(?: team)?(?: side)?(?: on)?(?: the)? (\d{1,2})\b/))x=m[1]=='home'?+m[2]:100-m[2];
+ if(m=t.match(/\b(home|away)(?: team)?(?: side)?(?: on)?(?: the)? (\d{1,2})\b/))x=m[1]=='home'?100-m[2]:+m[2];
  else if(/midfield|\b50\b/.test(t))x=50;
  if(/missed/.test(t)){const f=face||ui.face;return commit({face:f,miss:true})}
  if(face)ui.face=face,ui.die=null;
