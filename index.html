@@ -271,7 +271,14 @@ function clock(){if(G.q==null){G.q=1;G.secs=0}
  const left=Math.max(0,QSECS-G.secs),done=!left&&!G.ot;
  document.getElementById('time').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
  document.getElementById('pz').textContent=done&&G.q<4?'Start '+ORD[G.q]+' quarter':G.paused?'Start clock':'Stop clock'}
-function clockButton(){if(G.secs>=QSECS&&!G.ot){if(G.q>=4)return;G.q++;G.secs=0;G.paused=false}else G.paused=!G.paused;save();draw()}
+// starting the 3rd quarter sets up the kickoff: whoever got the opening kickoff now kicks, the other team gets the ball
+function clockButton(){if(G.secs>=QSECS&&!G.ot){if(G.q>=4)return;
+  if(G.q==2&&G.phase=='try'){G.say='Do the extra point first, then start the 3rd quarter.';draw();return speak(G.say)}
+  const second=G.q==2&&G.open!=null&&G.phase!='over'&&G.phase!='ottype';
+  if(second){hist.push(JSON.stringify(G))}
+  G.q++;G.secs=0;G.paused=false;
+  if(second){G.half=true;G.phase='kickoff';G.poss=G.open;G.ball=35;ui={};spotting=0;pcStop();G.say='Second half. '+N[G.poss]+' kicks off from its own 35. '+N[1-G.poss]+' gets the ball.';save();draw();return speak(G.say)}
+ }else G.paused=!G.paused;save();draw()}
 function tick(){if(G.phase=='start'||G.phase=='over'||G.phase=='ottype'||G.ot||G.paused||G.secs>=QSECS)return;
  G.secs++;
  if(G.secs>=QSECS){whistle();G.say='Time. End of the '+ORD[G.q-1]+' quarter.';document.getElementById('say').textContent=G.say;setTimeout(()=>speak(G.say),1800)}
