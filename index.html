@@ -11,6 +11,8 @@ button.y{background:#f5c416}button.on{outline:4px solid #ff7a1a}button.dim{backg
 h3{margin:2px 0 8px;font-size:16px}svg{width:100%;border-radius:8px;display:block;touch-action:manipulation}
 small{opacity:.8}
 .wide{width:100%}
+.coin{width:96px;height:96px;margin:4px auto 8px;border-radius:50%;background:#f5c416;color:#161616;border:5px solid #b8920c;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;animation:flip 1s ease-out}
+@keyframes flip{0%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-22px) rotateX(900deg)}100%{transform:translateY(0) rotateX(1800deg)}}
 #ctl:empty{display:none}
 #rules{display:none;position:fixed;inset:0;z-index:9;overflow:auto;background:#0f2a18;padding:10px}
 #rules .in{max-width:520px;margin:auto;line-height:1.45}
@@ -308,13 +310,20 @@ function startOT(type,t){hist.push(JSON.stringify(G));G.ot={type,base:[...G.driv
  else{G.phase='kickoff';G.poss=1-t;G.ball=35;G.say='Overtime. '+N[1-t]+' kicks off. Spot the ball on '+spot(1-t,35)+'.'}
  save();draw();speak(G.say)}
 function start(t){hist.push(JSON.stringify(G));G.open=t;G.poss=1-t;G.ball=35;G.phase='kickoff';G.say="Let's spot the ball and play football! "+N[1-t]+' kicks off. Spot the ball on '+spot(1-t,35)+'.';save();draw();speak(G.say)}
+// coin toss: Away calls it, the winner picks
+function toss(call){const r=crypto.getRandomValues(new Uint8Array(1))[0]&1?'Heads':'Tails',w=r==call?1:0;
+ ui.toss={r,w};G.say=r+'! '+N[w]+' wins the toss.';draw();speak(G.say)}
+function tossBox(take,pass,takeText,passText){const t=ui.toss;
+ if(!t)return'<h3>Coin toss: Away calls it</h3><div class="row">'+btn('Heads',"toss('Heads')")+btn('Tails',"toss('Tails')")+'</div>';
+ const fill=c=>c.replace(/\bW\b/,t.w).replace(/\bL\b/,1-t.w);
+ return`<div class="coin">${t.r}</div><h3>${N[t.w]} wins the toss</h3><div class="row">`+btn(N[t.w]+' '+takeText,fill(take),'y')+btn(N[t.w]+' '+passText,fill(pass))+'</div>'}
 function controls(){
  if(spotting&&canSpot())return '';
  if(ui.fix)return fixForm();
- if(G.phase=='start')return'<h3>Who kicks off first?</h3><div class="row">'+btn('Away kicks off','start(0)')+btn('Home kicks off','start(1)')+'</div>';
+ if(G.phase=='start')return tossBox(`start(W)`,`start(L)`,'takes the ball','defers')+'<h3>Or pick who kicks off</h3><div class="row">'+btn('Away kicks off','start(0)')+btn('Home kicks off','start(1)')+'</div>';
  if(G.phase=='over')return'<h3>Final</h3>';
  if(G.phase=='ottype'){if(!ui.ottype)return'<h3>Overtime: which rules?</h3><div class="row">'+btn('College',"ui.ottype='college';draw()")+btn('Pro',"ui.ottype='pro';draw()")+'</div>';
-  return'<h3>New coin flip. Who gets the ball first?</h3><div class="row">'+btn('Away',`startOT('${ui.ottype}',1)`)+btn('Home',`startOT('${ui.ottype}',0)`)+'</div>'}
+  return tossBox(`startOT('${ui.ottype}',W)`,`startOT('${ui.ottype}',L)`,'takes the ball first','gives it away')+'<h3>Or pick who gets the ball first</h3><div class="row">'+btn('Away',`startOT('${ui.ottype}',1)`)+btn('Home',`startOT('${ui.ottype}',0)`)+'</div>'}
  const f=ui.face;
  if(f){
   let h=`<h3>${name(f)}</h3>`;
