@@ -44,20 +44,11 @@ async function loadVoice(again){if(location.protocol!='https:')return;voiceNote(
  voiceNote('Man\'s voice did not load ('+step+'): '+String(e&&e.message||e).slice(0,160))}}
 addEventListener('load',()=>loadVoice());
 function hush(){pvSeq++;for(const x of pvSrc)try{x.stop()}catch(e){}pvSrc=[];try{speechSynthesis.cancel()}catch(e){}}
-let noise=null;
-// stadium crowd behind the announcer: a soft roar made from noise, rising and falling
-function crowd(c){if(!noise){noise=c.createBuffer(1,c.sampleRate*4,c.sampleRate);const d=noise.getChannelData(0);let v=0;
-  for(let i=0;i<d.length;i++){v=(v+.04*(Math.random()*2-1))/1.02;d[i]=v*2.5*(1+.25*Math.sin(2*Math.PI*i/d.length*3)+.15*Math.sin(2*Math.PI*i/d.length*11))}}
- const src=c.createBufferSource();src.buffer=noise;src.loop=true;const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=250;
- const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1800;const g=c.createGain();g.gain.setValueAtTime(0,c.currentTime);g.gain.linearRampToValueAtTime(.08,c.currentTime+.4);
- src.connect(hp);hp.connect(lp);lp.connect(g);g.connect(c.destination);src.start();pvSrc.push(src);
- return end=>{g.gain.setValueAtTime(.08,end);g.gain.linearRampToValueAtTime(0,end+1.2);try{src.stop(end+1.3)}catch(e){}}}
 // one sentence at a time, so the first words start right away
-function announce(t,n){pvBusy=pvBusy.then(async()=>{let at=0,done=null;const c=audio();
+function announce(t,n){pvBusy=pvBusy.then(async()=>{let at=0;const c=audio();
  for(const line of t.split(/(?<=[.!?])\s+/).filter(x=>x.trim())){if(n!=pvSeq)return;const wav=await pv.predict(line);if(n!=pvSeq)return;
-  const buf=await c.decodeAudioData(await wav.arrayBuffer());if(n!=pvSeq)return;const src=c.createBufferSource();src.buffer=buf;src.playbackRate.value=.92;const d=buf.getChannelData(0);let p=0;for(const x of d)p=Math.max(p,Math.abs(x));if(!(p>.01)){voiceNote('Man\'s voice came out empty on this device.');return}const g=c.createGain();g.gain.value=.95/p;src.connect(g);g.connect(c.destination);if(!done)done=crowd(c);
-  at=Math.max(at,c.currentTime+.02);src.start(at);at+=buf.duration/.92;pvSrc.push(src)}
- if(done)done(at)})
+  const buf=await c.decodeAudioData(await wav.arrayBuffer());if(n!=pvSeq)return;const src=c.createBufferSource();src.buffer=buf;src.playbackRate.value=.92;const d=buf.getChannelData(0);let p=0;for(const x of d)p=Math.max(p,Math.abs(x));if(!(p>.01)){voiceNote('Man\'s voice came out empty on this device.');return}const g=c.createGain();g.gain.value=.95/p;src.connect(g);g.connect(c.destination);
+  at=Math.max(at,c.currentTime+.02);src.start(at);at+=buf.duration/.92;pvSrc.push(src)}})
  .catch(e=>{console.error(e);voiceNote('Man\'s voice error: '+(e&&e.message||e))})}
 function speak(t){const own=()=>{try{hush();if(!sound)return;if(pv)announce(t,pvSeq);else if(location.protocol!='https:')speechSynthesis.speak(announcer(t))}catch(e){}};if(tts){try{tts.stop();if(sound)tts.speak(t).catch(e=>{if(e&&e.code!='busy'&&e.code!='viewer_stopped')own()})}catch(e){own()}}else own()}
 // yards are counted from the offense's own goal line
