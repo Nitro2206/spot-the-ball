@@ -30,7 +30,19 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 function announcer(t){const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang)&&/\bmale\b|david|guy|daniel|george|mark\b|alex\b|fred\b/i.test(v.name));
  if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.pitch=v?.5:.3;u.rate=1.05;u.volume=1;return u}
 try{speechSynthesis.getVoices()}catch(e){}
-function speak(t){const own=()=>{try{speechSynthesis.cancel();if(sound)speechSynthesis.speak(announcer(t))}catch(e){}};if(tts){try{tts.stop();if(sound)tts.speak(t).catch(e=>{if(e&&e.code!='busy'&&e.code!='viewer_stopped')own()})}catch(e){own()}}else own()}
+// built-in announcer: a natural man's voice that runs on the phone (downloads once, then works offline)
+const VOICE='en_US-joe-medium';
+let pv=null,pvBusy=Promise.resolve(),pvSeq=0,pvSrc=null;
+function voiceNote(t){let e=document.getElementById('vn');if(!e){e=document.createElement('p');e.id='vn';e.style.cssText='font-size:13px;opacity:.7;margin:6px 0 0;text-align:center';const b=document.getElementById('below');if(!b)return;b.appendChild(e)}e.textContent=t}
+async function loadVoice(){if(location.protocol!='https:')return;try{const m=await import('./piper.js');
+ pv=await m.TtsSession.create({voiceId:VOICE,progress:p=>{if(p.total&&p.url.endsWith('.onnx'))voiceNote('Getting the announcer voice… '+Math.round(100*p.loaded/p.total)+'%')}});
+ voiceNote('Announcer voice ready.');setTimeout(()=>voiceNote(''),4000)}catch(e){console.error(e);voiceNote('')}}
+addEventListener('load',loadVoice);
+function hush(){pvSeq++;try{pvSrc&&pvSrc.stop()}catch(e){}pvSrc=null;try{speechSynthesis.cancel()}catch(e){}}
+function announce(t,n){pvBusy=pvBusy.then(async()=>{if(n!=pvSeq)return;const wav=await pv.predict(t);if(n!=pvSeq)return;const c=audio();
+ const buf=await c.decodeAudioData(await wav.arrayBuffer());if(n!=pvSeq)return;pvSrc=c.createBufferSource();pvSrc.buffer=buf;pvSrc.playbackRate.value=.92;pvSrc.connect(c.destination);pvSrc.start()})
+ .catch(e=>{console.error(e);try{if(sound&&n==pvSeq)speechSynthesis.speak(announcer(t))}catch(x){}})}
+function speak(t){const own=()=>{try{hush();if(!sound)return;if(pv)announce(t,pvSeq);else speechSynthesis.speak(announcer(t))}catch(e){}};if(tts){try{tts.stop();if(sound)tts.speak(t).catch(e=>{if(e&&e.code!='busy'&&e.code!='viewer_stopped')own()})}catch(e){own()}}else own()}
 // yards are counted from the offense's own goal line
 const spot=(t,y)=>y>=100?N[1-t]+"'s end zone":y==50?'midfield':y<50?N[t]+"'s "+y:N[1-t]+"'s "+(100-y);
 const abs=(t,y)=>t==0?y:100-y, rel=(t,x)=>t==0?x:100-x;
