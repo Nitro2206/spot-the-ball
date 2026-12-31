@@ -36,6 +36,7 @@ small{opacity:.8}
 <li>Before you tap the die, tap anything else that happened: Onside kick, Out of bounds, In their end zone, or Punt or Field goal on fourth down.</li>
 <li>If the die moved the ball, or on a kick, drag the ball to the new spot first.</li>
 <li>Tap what the die shows. If the app asks, tap which side of the track the die is on, or tap the field where it landed.</li>
+<li>Interception or fumble in an end zone: tap it, tap Offense or Defense, then tap the button for that end zone.</li>
 <li>Missed the ball and Incomplete pass have their own buttons.</li>
 <li>After a touchdown, tap Kick for 1 or Go for 2, then what the die shows.</li>
 <li>The app keeps the score, downs and drives, and tells you where to spot the ball.</li>
@@ -304,6 +305,7 @@ function step(){
  const f=ui.face;
  if(ui.miss)return commit({face:f,miss:true});
  if(needSide(f))return draw();
+ if(ui.die==null&&ui.ez&&(f=='int'||f=='fum'))ui.die=101;
  const needSpot=ui.side!='m'&&(G.phase=='kickoff'?(!ui.oob||ui.onside):ui.kind=='punt'?true:G.phase=='play'&&!ui.kind&&!ui.oob&&(f=='int'||f=='fum'));
  if(needSpot&&ui.die==null){if(G.phase=='kickoff'&&ui.moved!=null)ui.die=ui.moved;else return draw()}
  commit({face:f,side:ui.side,die:ui.die,oob:ui.oob,ez:ui.ez})}
@@ -316,7 +318,7 @@ function tapField(e){
 let drag=null,dragged=0;
 const fieldX=e=>{const r=document.querySelector('#field svg').getBoundingClientRect();return (e.clientX-r.left)/r.width*120-10};
 document.getElementById('field').addEventListener('pointerdown',e=>{
- if(!canSpot())return;const nose=abs(G.poss,ui.moved??G.ball),mid=nose-(G.poss==0?-1:1),x=fieldX(e);
+ if(!canSpot()||ui.face)return;const nose=abs(G.poss,ui.moved??G.ball),mid=nose-(G.poss==0?-1:1),x=fieldX(e);
  if(Math.abs(x-mid)>10)return;drag={x,nose,to:nose,on:false}});
 addEventListener('pointermove',e=>{if(!drag)return;const dx=fieldX(e)-drag.x;if(!drag.on&&Math.abs(dx)<1.5)return;drag.on=true;
  drag.to=Math.min(G.phase=='kickoff'&&G.poss==1?101:99,Math.max(G.phase=='kickoff'&&G.poss==0?-1:1,Math.round(drag.nose+dx)));document.getElementById('ball').setAttribute('transform',`translate(${drag.to-drag.nose} 0)`);
@@ -358,6 +360,7 @@ function controls(){
   let h=`<h3>${name(f)}</h3>`;
   if(needSide(f))h+='<p>Which side of the track is the die on?</p><div class="row">'+btn('Offense',"ui.side='s';step()")+btn('Defense',"ui.side='d';step()")+btn('Touching both',"ui.side='m';step()")+'</div>';
   else h+=`<p>${ui.kind=='punt'||G.phase=='kickoff'?'Tap the field at the die or the nose of the ball, whichever went farther.':'Tap the field where the die landed.'} End zones count.</p>`;
+  if(!needSide(f)&&(f=='int'||f=='fum'))h+='<div class="row">'+[[0,101],[1,-1]].map(([own,d])=>btn('In '+N[own?G.poss:1-G.poss]+"\u2019s end zone",`ui.die=${d};step()`,'y')).join('')+'</div><br>';
   return h+'<div class="row">'+btn('Cancel','ui={kind:ui.kind,two:ui.two,moved:ui.moved};draw()','dim')+'</div>'}
  let h='';
  if(G.phase=='kickoff')h+='<h3>Kickoff: what did the die show?</h3><div class="row">'+btn('Onside kick','ui.onside=!ui.onside;draw()',ui.onside?'on':'dim')+'</div>';
