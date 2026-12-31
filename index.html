@@ -143,7 +143,7 @@ function spotBox(){if(!canSpot())return '';
  const at=ui.moved??G.ball;if(!spotting)return btn('Spot the ball: '+spot(G.poss,at),'spotOn()','on wide');
  return `<p><b>Ball is on ${spot(G.poss,at)}.</b> Drag the ball, or use these.</p><div class="row">`+[-10,-5,-1,1,5,10].map(n=>btn((n>0?'+':'−')+Math.abs(n),`setBall((ui.moved??G.ball)+(${n}))`,'dim')).join('')+'</div><br>'+btn('Done','spotOn()','on wide')}
 function commit(p){spotting=0;hist.push(JSON.stringify(G));if(hist.length>60)hist.shift();if(ui.moved!=null&&!p.miss&&G.phase!='kickoff')G.ball=ui.moved;G.say=play(p);ui={};save();draw();speak(G.say)}
-function pick(f){ui.face=f;ui.die=null;step()}
+function pick(f){pcStop();ui.face=f;ui.die=null;step()}
 // which side of the track only matters when it changes the result
 function needSide(f){const turn=f=='int'||f=='fum';
  return YELLOW.includes(f)&&!ui.side&&!ui.oob&&ui.kind!='fg'&&!(turn&&(ui.kind=='punt'||(G.phase=='kickoff'&&!ui.onside)))}
@@ -254,15 +254,24 @@ function tick(){if(G.phase=='start'||G.phase=='over'||G.phase=='ottype'||G.ot||G
  if(G.secs==QSECS-120&&(G.q==2||G.q==4)){G.paused=true;whistle();G.say='Timeout. 2 minutes left in the '+ORD[G.q-1]+' quarter.';document.getElementById('say').textContent=G.say;setTimeout(()=>speak(G.say),1800)}
  clock();save()}
 setInterval(tick,1000);
+// 25-second play clock: tap to start or restart; whistles at zero; a die tap clears it
+let pcEnd=0,pcTimer=0;
+const pcText=()=>pcEnd?'Play clock '+Math.max(0,Math.ceil((pcEnd-Date.now())/1000)):'25 sec clock';
+function pcShow(){const b=document.getElementById('pc');if(b)b.textContent=pcText()}
+function pcStop(){clearInterval(pcTimer);pcEnd=0;pcShow()}
+function playClock(){audio();clearInterval(pcTimer);pcEnd=Date.now()+25000;pcShow();
+ pcTimer=setInterval(()=>{pcShow();if(Date.now()>=pcEnd){clearInterval(pcTimer);whistle();pcTimer=setTimeout(pcStop,3000)}},200)}
 // app only: each team gets 3 timeouts a half
 const half2=()=>(G.q||1)>2?2:1;
 function timeoutsLeft(){return G.to&&G.to.h==half2()?G.to.left:[3,3]}
 function takeTimeout(t){const left=[...timeoutsLeft()];if(!left[t]||G.paused||G.secs>=QSECS)return;
+ pcStop();
  hist.push(JSON.stringify(G));left[t]--;G.to={h:half2(),left};G.paused=true;whistle();
  G.say='Timeout '+N[t]+'. '+(left[t]||'No')+' left this half.';save();draw();setTimeout(()=>speak(G.say),1800)}
-function timeoutRow(){const off=G.phase=='start'||G.phase=='over'||G.phase=='ottype'||G.ot,l=timeoutsLeft(),el=document.getElementById('tos');
- el.style.display=off?'none':'';
- el.innerHTML=off?'':[0,1].map(t=>`<button class="dim" onclick="takeTimeout(${t})" ${!l[t]||G.paused||G.secs>=QSECS?'disabled style="opacity:.4"':''}>${N[t]} timeout (${l[t]})</button>`).join('')}
+function timeoutRow(){const off=G.phase=='start'||G.phase=='over'||G.phase=='ottype',l=timeoutsLeft(),el=document.getElementById('tos');
+ el.style.display=off?'none':'';if(off){pcStop();el.innerHTML='';return}
+ const to=t=>G.ot?'':`<button class="dim" onclick="takeTimeout(${t})" ${!l[t]||G.paused||G.secs>=QSECS?'disabled style="opacity:.4"':''}>${N[t]} timeout (${l[t]})</button>`;
+ el.innerHTML=to(0)+`<button id="pc" onclick="playClock()">${pcText()}</button>`+to(1)}
 // voice commands
 let mic=null,tts=null,heard='',listening=false,waitT=0;
 const WORDS={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19};
